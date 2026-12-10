@@ -4,3 +4,6 @@ node_modules
 !.env.local.example
 .vercel
 supabase/.temp
+
+.vercel
+.env*

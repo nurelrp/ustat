@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Unbounded, Manrope } from 'next/font/google';
+import { viewer } from '@/lib/supabase/server';
 import './globals.css';
 
 const display = Unbounded({ subsets: ['latin', 'cyrillic'], weight: ['500', '700'], variable: '--fd' });
@@ -10,7 +11,8 @@ export const metadata = {
   description: 'Ustat: портфолио веб-разработчиков. Заказчики находят специалиста и отправляют запрос, разработчики берутся за работу.',
 };
 
-export default function RootLayout({ children }) {
+export default async function RootLayout({ children }) {
+  const { me } = await viewer();
   return (
     <html lang="ru" className={`${display.variable} ${text.variable}`}>
       <body>
@@ -20,10 +22,12 @@ export default function RootLayout({ children }) {
           <div className="wrap top">
             <Link href="/" className="logo"><span className="mark">U</span>Ustat</Link>
             <nav className="nav" aria-label="Разделы">
-              {/* until the platform pages exist, the menu points at the portfolio sections */}
-              <Link href="/u/nurelveb#services">Услуги</Link>
-              <Link href="/u/nurelveb#works">Работы</Link>
-              <a href="https://t.me/nurelveb" target="_blank" rel="noopener noreferrer">Telegram</a>
+              <Link className="hide-sm" href="/#specialists">Специалисты</Link>
+              <Link href="/requests">Заявки</Link>
+              {me?.is_admin && <Link href="/admin">Админ</Link>}
+              {me
+                ? <Link className="btn small" href="/cabinet">Кабинет</Link>
+                : <><Link href="/login">Войти</Link><Link className="btn small" href="/signup">Регистрация</Link></>}
             </nav>
           </div>
         </header>

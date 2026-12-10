@@ -1,9 +1,18 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  // Until requests, accounts and payments are built, the site opens straight on the founder's portfolio;
-  // the platform landing (app/page.js) is kept but not reachable from "/".
+  experimental: {
+    // photos and screenshots are uploaded through server actions (each image is limited to 3 MB)
+    serverActions: { bodySizeLimit: '4mb' },
+  },
+  // nurelveb.vercel.app is the founder's personal address: it opens straight on the portfolio.
+  // Every other address of the project shows the Ustat platform.
   async redirects() {
-    return [{ source: '/', destination: '/u/nurelveb', permanent: false }];
+    return [{
+      source: '/',
+      has: [{ type: 'host', value: 'nurelveb.vercel.app' }],
+      destination: '/u/nurelveb',
+      permanent: false,
+    }];
   },
 };
 
