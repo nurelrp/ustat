@@ -20,8 +20,10 @@ export default function RootLayout({ children }) {
           <div className="wrap top">
             <Link href="/" className="logo"><span className="mark">U</span>Ustat</Link>
             <nav className="nav" aria-label="Разделы">
-              <Link href="/#specialists">Специалисты</Link>
-              <Link href="/#how">Как это работает</Link>
+              {/* until the platform pages exist, the menu points at the portfolio sections */}
+              <Link href="/u/nurelveb#services">Услуги</Link>
+              <Link href="/u/nurelveb#works">Работы</Link>
+              <a href="https://t.me/nurelveb" target="_blank" rel="noopener noreferrer">Telegram</a>
             </nav>
           </div>
         </header>
