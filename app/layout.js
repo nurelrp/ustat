@@ -1,41 +1,21 @@
-import Link from 'next/link';
-import { Unbounded, Manrope } from 'next/font/google';
-import { viewer } from '@/lib/supabase/server';
+import { Dela_Gothic_One, Onest, Playfair_Display, Manrope } from 'next/font/google';
 import './globals.css';
 
-const display = Unbounded({ subsets: ['latin', 'cyrillic'], weight: ['500', '700'], variable: '--fd' });
-const text = Manrope({ subsets: ['latin', 'cyrillic'], weight: ['400', '600', '800'], variable: '--ft' });
+// platform: chunky Dela Gothic One + friendly Onest; portfolios: editorial Playfair Display + Manrope
+const site = Dela_Gothic_One({ subsets: ['latin', 'cyrillic'], weight: '400', variable: '--sd' });
+const siteText = Onest({ subsets: ['latin', 'cyrillic'], weight: ['400', '500', '700', '800'], variable: '--st' });
+const pfDisplay = Playfair_Display({ subsets: ['latin', 'cyrillic'], weight: ['500', '700', '900'], style: ['normal', 'italic'], variable: '--pd' });
+const pfText = Manrope({ subsets: ['latin', 'cyrillic'], weight: ['400', '600', '800'], variable: '--pt' });
 
 export const metadata = {
   title: { default: 'Ustat — найдите веб-разработчика', template: '%s · Ustat' },
   description: 'Ustat: портфолио веб-разработчиков. Заказчики находят специалиста и отправляют запрос, разработчики берутся за работу.',
 };
 
-export default async function RootLayout({ children }) {
-  const { me } = await viewer();
+export default function RootLayout({ children }) {
   return (
-    <html lang="ru" className={`${display.variable} ${text.variable}`}>
-      <body>
-        {/* slow aurora behind everything: three blurred colour blobs drifting over a faint grid */}
-        <div className="sky" aria-hidden="true"><i /><i /><i /></div>
-        <header className="bar">
-          <div className="wrap top">
-            <Link href="/" className="logo"><span className="mark">U</span>Ustat</Link>
-            <nav className="nav" aria-label="Разделы">
-              <Link className="hide-sm" href="/#specialists">Специалисты</Link>
-              <Link href="/requests">Заявки</Link>
-              {me?.is_admin && <Link href="/admin">Админ</Link>}
-              {me
-                ? <Link className="btn small" href="/cabinet">Кабинет</Link>
-                : <><Link href="/login">Войти</Link><Link className="btn small" href="/signup">Регистрация</Link></>}
-            </nav>
-          </div>
-        </header>
-        {children}
-        <footer className="foot">
-          <div className="wrap">Ustat — платформа портфолио веб-разработчиков · {new Date().getFullYear()}</div>
-        </footer>
-      </body>
+    <html lang="ru" className={[site.variable, siteText.variable, pfDisplay.variable, pfText.variable].join(' ')}>
+      <body>{children}</body>
     </html>
   );
 }

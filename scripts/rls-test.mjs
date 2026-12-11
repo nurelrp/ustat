@@ -88,6 +88,47 @@ check('other dev still cannot see contact', r.data.length === 0);
 r = await anon.from('requests').select('id').eq('id', open.id);
 check('request in work leaves public board', r.data.length === 0);
 
+// messages: a private thread per (request, developer)
+r = await cli.c.from('messages').insert({ request: open.id, dev: dev2.id, author: cli.id, body: 'Когда начнёте?' });
+check('client writes to chosen dev', !r.error);
+r = await dev2.c.from('messages').insert({ request: open.id, dev: dev2.id, author: dev2.id, body: 'Завтра' });
+check('dev answers in own thread', !r.error);
+r = await dev1.c.from('messages').select('id').eq('request', open.id);
+check('outsider dev cannot read the thread', r.data.length === 0);
+r = await dev1.c.from('messages').insert({ request: open.id, dev: dev1.id, author: dev1.id, body: 'Я тоже могу' });
+check('dev who did not answer cannot start a thread', !!r.error);
+r = await dev1.c.from('messages').insert({ request: open.id, dev: dev2.id, author: cli.id, body: 'подделка' });
+check('cannot write as someone else', !!r.error);
+r = await cli.c.from('messages').insert({ request: open.id, dev: dev1.id, author: cli.id, body: 'Вам' });
+check('client cannot open a thread with a dev who did not answer', !!r.error);
+r = await dev1.c.from('messages').insert({ request: direct.id, dev: dev1.id, author: dev1.id, body: 'Вопрос по ТЗ' });
+check('responding dev writes on direct request', !r.error);
+r = await cli.c.from('messages').select('id').eq('request', open.id);
+check('client reads the thread', r.data.length === 2);
+r = await anon.from('messages').select('id');
+check('guests see no messages', !r.data?.length);
+r = await dev2.c.from('messages').update({ body: 'изменено' }).eq('request', open.id).select();
+check('messages cannot be edited', !!r.error || r.data.length === 0);
+
+// reviews: only the client, only after the job is done, only about the dev who did it
+r = await cli.c.from('reviews').insert({ request: open.id, dev: dev2.id, client: cli.id, rating: 5 });
+check('no review while in work', !!r.error);
+await cli.c.from('requests').update({ status: 'done' }).eq('id', open.id);
+r = await dev2.c.from('reviews').insert({ request: open.id, dev: dev2.id, client: dev2.id, rating: 5 });
+check('dev cannot review himself', !!r.error);
+r = await cli.c.from('reviews').insert({ request: open.id, dev: dev1.id, client: cli.id, rating: 1 });
+check('cannot review a dev who did not do the job', !!r.error);
+r = await cli.c.from('reviews').insert({ request: open.id, dev: dev2.id, client: cli.id, rating: 6 });
+check('rating above 5 rejected', !!r.error);
+r = await cli.c.from('reviews').insert({ request: open.id, dev: dev2.id, client: cli.id, rating: 5, text: 'Отлично' });
+check('client reviews finished job', !r.error); if (r.error) console.log(r.error);
+r = await cli.c.from('reviews').insert({ request: open.id, dev: dev2.id, client: cli.id, rating: 4 });
+check('only one review per request', !!r.error);
+r = await anon.from('reviews').select('rating').eq('dev', dev2.id);
+check('guests read reviews', r.data?.length === 1 && r.data[0].rating === 5);
+r = await cli.c.from('reviews').update({ rating: 1 }).eq('request', open.id).select();
+check('reviews cannot be edited', !!r.error || r.data.length === 0);
+
 await admin.from('profiles').update({ paid_until: new Date(Date.now() - 864e5).toISOString() }).eq('id', dev2.id);
 const open2 = (await cli.c.from('requests').insert({ client: cli.id, title: 'Вторая заявка', description: 'Проверка просроченной подписки разработчика' }).select().single()).data;
 r = await dev2.c.from('responses').insert({ request: open2.id, dev: dev2.id, message: 'Хочу' });

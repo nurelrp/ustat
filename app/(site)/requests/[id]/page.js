@@ -3,12 +3,37 @@ import { notFound } from 'next/navigation';
 import { viewer } from '@/lib/supabase/server';
 import { STATUS, fmtDate, isActive } from '@/lib/data';
 import { fmtMoney } from '@/lib/profiles';
-import { respond, choose, setStatus } from '@/app/actions';
+import { respond, choose, setStatus, sendMessage, addReview } from '@/app/actions';
 import Form from '@/components/Form';
 
 export const metadata = { title: 'Заявка' };
 
 const DEV = 'id, name, slug, title, photo_url, telegram';
+
+// one private conversation between the client and one developer, inside the request
+function Thread({ messages, me, request, dev, names, open }) {
+  return (
+    <details className="thread" open={open}>
+      <summary>💬 Переписка{messages.length ? ` (${messages.length})` : ''}</summary>
+      {messages.length > 0 && (
+        <ol className="msgs">
+          {messages.map(m => (
+            <li key={m.id} className={m.author === me ? 'mine' : ''}>
+              <b>{m.author === me ? 'Вы' : names[m.author] || 'Собеседник'}</b>
+              <p>{m.body}</p>
+              <small>{new Date(m.created_at).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Bishkek' })}</small>
+            </li>
+          ))}
+        </ol>
+      )}
+      <Form action={sendMessage} submit="Отправить" className="form msg-form" resetOnOk>
+        <input type="hidden" name="request" value={request} />
+        <input type="hidden" name="dev" value={dev} />
+        <textarea name="body" rows="2" required maxLength={2000} placeholder="Напишите сообщение…" aria-label="Сообщение" />
+      </Form>
+    </details>
+  );
+}
 
 export default async function RequestPage({ params }) {
   const { id } = await params;
@@ -25,6 +50,15 @@ export default async function RequestPage({ params }) {
     r.taken_by ? db.from('profiles').select(DEV).eq('id', r.taken_by).single() : { data: null },
     taker ? db.from('contacts').select('value').eq('user_id', r.client).maybeSingle() : { data: null },
   ]);
+  const [{ data: messages }, { data: review }] = await Promise.all([
+    user ? db.from('messages').select('*').eq('request', r.id).order('created_at') : { data: [] },
+    db.from('reviews').select('rating, text').eq('request', r.id).maybeSingle(),
+  ]);
+  const thread = dev => (messages || []).filter(m => m.dev === dev);
+  const names = { [r.client]: client?.name || 'Заказчик' };
+  (responses || []).forEach(x => { names[x.dev] = x.profiles?.name; });
+  if (chosen) names[chosen.id] = chosen.name;
+  const canTalk = r.status !== 'cancelled';
   const mine = responses?.find(x => x.dev === user?.id);
 
   return (
@@ -56,6 +90,28 @@ export default async function RequestPage({ params }) {
             <form action={setStatus}><input type="hidden" name="request" value={r.id} /><input type="hidden" name="status" value="cancelled" /><button className="btn ghost" type="submit">Отменить заявку</button></form>
           </div>
         )}
+
+        {/* after the job: the client rates the developer; the review appears in the portfolio */}
+        {r.status === 'done' && chosen && (
+          review ? (
+            <div className="review-box">
+              <p className="eyebrow">Отзыв заказчика</p>
+              <p className="stars-big" aria-label={`${review.rating} из 5`}>{'★'.repeat(review.rating)}<i>{'★'.repeat(5 - review.rating)}</i></p>
+              {review.text && <p>«{review.text}»</p>}
+            </div>
+          ) : owner && (
+            <Form action={addReview} submit="Оставить отзыв" className="form review-box">
+              <p className="eyebrow">Как поработал {chosen.name}?</p>
+              <input type="hidden" name="request" value={r.id} />
+              <fieldset className="rate" aria-label="Оценка">
+                {[5, 4, 3, 2, 1].map(v => (
+                  <label key={v} title={`${v} из 5`}><input type="radio" name="rating" value={v} required /><span>★</span></label>
+                ))}
+              </fieldset>
+              <label>Отзыв<textarea name="text" rows="3" maxLength={1000} placeholder="Что понравилось, что можно улучшить" /></label>
+            </Form>
+          )
+        )}
       </section>
 
       {owner && (
@@ -75,10 +131,18 @@ export default async function RequestPage({ params }) {
                   {r.status === 'open' && (
                     <form action={choose}><input type="hidden" name="request" value={r.id} /><input type="hidden" name="response" value={x.id} /><button className="btn" type="submit">Выбрать исполнителем</button></form>
                   )}
+                  {canTalk && <Thread messages={thread(x.dev)} me={user.id} request={r.id} dev={x.dev} names={names} open={thread(x.dev).length > 0} />}
                 </li>
               ))}
             </ul>
           ) : <p className="muted">Откликов пока нет. Специалисты увидят заявку и ответят.</p>}
+        </section>
+      )}
+
+      {!owner && user && (mine || taker) && canTalk && (
+        <section className="block">
+          <h2 className="sh"><span>💬</span>Переписка с заказчиком</h2>
+          <div className="card pane"><Thread messages={thread(user.id)} me={user.id} request={r.id} dev={user.id} names={names} open /></div>
         </section>
       )}
 

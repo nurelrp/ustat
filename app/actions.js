@@ -251,3 +251,31 @@ export async function extend(fd) {
   await a.from('payments').insert({ dev, amount: 500 * months, months, note: 'Подтверждено администратором' });
   revalidatePath('/admin');
 }
+
+// ───────── reviews and messages ─────────
+
+export async function addReview(_, fd) {
+  const { db, user } = await viewer();
+  if (!user) redirect('/login');
+  const id = Number(fd.get('request'));
+  const rating = Number(fd.get('rating'));
+  if (!(rating >= 1 && rating <= 5)) return fail('Поставьте оценку от 1 до 5 звёзд.');
+  const { data: r } = await db.from('requests').select('taken_by, status').eq('id', id).eq('client', user.id).single();
+  if (!r || r.status !== 'done' || !r.taken_by) return fail('Отзыв можно оставить после завершения заказа.');
+  const { error } = await db.from('reviews').insert({ request: id, dev: r.taken_by, client: user.id, rating, text: str(fd, 'text', 1000) });
+  if (error) return fail(error.code === '23505' ? 'Вы уже оставили отзыв.' : 'Не удалось сохранить отзыв.');
+  revalidatePath('/', 'layout');
+  return { ok: 'Спасибо за отзыв!' };
+}
+
+export async function sendMessage(_, fd) {
+  const { db, user } = await viewer();
+  if (!user) redirect('/login');
+  const id = Number(fd.get('request'));
+  const body = str(fd, 'body', 2000);
+  if (!body) return fail('Напишите сообщение.');
+  const { error } = await db.from('messages').insert({ request: id, dev: String(fd.get('dev')), author: user.id, body });
+  if (error) return fail('Не удалось отправить сообщение.');
+  revalidatePath(`/requests/${id}`);
+  return { ok: 'Отправлено.' };
+}
