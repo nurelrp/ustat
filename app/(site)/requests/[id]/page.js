@@ -5,10 +5,21 @@ import { STATUS, fmtDate, isActive } from '@/lib/data';
 import { fmtMoney } from '@/lib/profiles';
 import { respond, choose, setStatus, sendMessage, addReview } from '@/app/actions';
 import Form from '@/components/Form';
+import { tgUrl, igUrl } from '@/lib/contacts';
 
 export const metadata = { title: 'Заявка' };
 
-const DEV = 'id, name, slug, title, photo_url, telegram';
+const DEV = 'id, name, slug, title, photo_url, telegram, instagram';
+
+// Telegram and Instagram buttons for a developer; the first one can be the filled button.
+function DevLinks({ dev, tgText, filled }) {
+  return (
+    <>
+      {dev?.telegram && <a className={filled ? 'btn' : 'btn ghost'} href={tgUrl(dev.telegram)} target="_blank" rel="noopener noreferrer">{tgText}</a>}
+      {dev?.instagram && <a className={filled && !dev.telegram ? 'btn' : 'btn ghost'} href={igUrl(dev.instagram)} target="_blank" rel="noopener noreferrer">Написать в Instagram</a>}
+    </>
+  );
+}
 
 // one private conversation between the client and one developer, inside the request
 function Thread({ messages, me, request, dev, names, open }) {
@@ -77,8 +88,8 @@ export default async function RequestPage({ params }) {
           <div className="deal">
             <p className="eyebrow">Исполнитель</p>
             <p><Link href={`/u/${chosen.slug}`}><b>{chosen.name}</b></Link> · {chosen.title}</p>
-            <p className="muted">Цену и оплату вы обсуждаете напрямую в Telegram — сайт в расчётах не участвует.</p>
-            {owner && chosen.telegram && <a className="btn" href={`https://t.me/${chosen.telegram}`} target="_blank" rel="noopener noreferrer">Написать исполнителю в Telegram</a>}
+            <p className="muted">Цену и оплату вы обсуждаете напрямую в Telegram или Instagram — сайт в расчётах не участвует.</p>
+            {owner && (chosen.telegram || chosen.instagram) && <div className="cta"><DevLinks dev={chosen} tgText="Написать исполнителю в Telegram" filled /></div>}
             {taker && <p>Контакт заказчика: <b>{contact?.value || 'не указан'}</b></p>}
           </div>
         )}
@@ -133,7 +144,7 @@ export default async function RequestPage({ params }) {
                     {r.status === 'open' && (
                       <form action={choose}><input type="hidden" name="request" value={r.id} /><input type="hidden" name="response" value={x.id} /><button className="btn" type="submit">Выбрать исполнителем</button></form>
                     )}
-                    {x.profiles?.telegram && <a className="btn ghost" href={`https://t.me/${x.profiles.telegram}`} target="_blank" rel="noopener noreferrer">Обсудить цену в Telegram</a>}
+                    <DevLinks dev={x.profiles} tgText="Обсудить цену в Telegram" />
                   </div>
                   {canTalk && <Thread messages={thread(x.dev)} me={user.id} request={r.id} dev={x.dev} names={names} open={thread(x.dev).length > 0} />}
                 </li>

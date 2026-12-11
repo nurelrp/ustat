@@ -7,6 +7,7 @@ import { admin } from '@/lib/supabase/admin';
 import { RESERVED, isActive } from '@/lib/data';
 import { runTool } from '@/lib/assistant';
 import { THEME_IDS } from '@/lib/themes';
+import { cleanTelegram, cleanInstagram, TG_RE, IG_RE } from '@/lib/contacts';
 
 const str = (fd, k, max = 3000) => String(fd.get(k) ?? '').trim().slice(0, max);
 const int = (fd, k) => {
@@ -92,8 +93,10 @@ export async function saveProfile(_, fd) {
   const priceTo = int(fd, 'price_to');
   if (Number.isNaN(priceFrom) || Number.isNaN(priceTo)) return fail('Цена — целое число в сомах.');
   if (priceFrom != null && priceTo != null && priceTo < priceFrom) return fail('Цена «до» меньше цены «от».');
-  const telegram = str(fd, 'telegram', 40).replace(/^@/, '').replace(/^https?:\/\/t\.me\//, '');
-  if (telegram && !/^[A-Za-z0-9_]{4,32}$/.test(telegram)) return fail('Telegram: имя пользователя без @, например nurelveb.');
+  const telegram = cleanTelegram(str(fd, 'telegram', 80));
+  if (telegram && !TG_RE.test(telegram)) return fail('Telegram: имя пользователя без @, например nurelveb.');
+  const instagram = cleanInstagram(str(fd, 'instagram', 80));
+  if (instagram && !IG_RE.test(instagram)) return fail('Instagram: имя пользователя без @ — латинские буквы, цифры, точка и _.');
 
   const services = [1, 2, 3]
     .map(i => ({ title: str(fd, `svc${i}_title`, 80), text: str(fd, `svc${i}_text`, 300) }))
@@ -115,6 +118,7 @@ export async function saveProfile(_, fd) {
     skills: list(fd, 'skills'),
     services,
     telegram: telegram || null,
+    instagram: instagram || null,
   };
   if (photo.url) row.photo_url = photo.url;
   if (row.name.length < 2 || row.title.length < 2) return fail('Заполните имя и специальность.');
@@ -154,7 +158,7 @@ export async function saveContact(_, fd) {
   const { db, user } = await viewer();
   if (!user) redirect('/login');
   const value = str(fd, 'contact', 120);
-  if (value.length < 3) return fail('Укажите Telegram или телефон.');
+  if (value.length < 3) return fail('Укажите Telegram, Instagram или телефон.');
   const name = str(fd, 'name', 80);
   if (name.length >= 2) await db.from('profiles').update({ name }).eq('id', user.id);
   const { error } = await db.from('contacts').upsert({ user_id: user.id, value });
@@ -187,7 +191,7 @@ export async function createRequest(_, fd) {
   if (contact.length >= 3) await db.from('contacts').upsert({ user_id: user.id, value: contact });
   else {
     const { data: c } = await db.from('contacts').select('value').eq('user_id', user.id).maybeSingle();
-    if (!c) return fail('Укажите Telegram или телефон, чтобы специалист мог связаться с вами.');
+    if (!c) return fail('Укажите Telegram, Instagram или телефон, чтобы специалист мог связаться с вами.');
   }
 
   const { data, error } = await db.from('requests')

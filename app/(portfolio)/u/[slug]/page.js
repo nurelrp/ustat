@@ -4,6 +4,7 @@ import { supabase } from '@/lib/supabase/server';
 import { portfolio, fmtDate } from '@/lib/data';
 import { fmtMoney } from '@/lib/profiles';
 import { themeOf } from '@/lib/themes';
+import { tgUrl, igUrl } from '@/lib/contacts';
 
 async function load(params) {
   const { slug } = await params;
@@ -17,13 +18,22 @@ export async function generateMetadata({ params }) {
 
 const TG = <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.9 4.6 18.7 19.7c-.2 1-.9 1.3-1.7.8l-4.8-3.5-2.3 2.2c-.3.3-.5.5-1 .5l.3-4.9 8.9-8c.4-.3-.1-.5-.6-.2L6.5 13.5 1.8 12c-1-.3-1-1 .2-1.5L20.5 3.4c.9-.3 1.6.2 1.4 1.2Z" /></svg>;
 
-// Registered developers get requests through the site; the built-in portfolio is reached by Telegram.
+const IG = <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" strokeWidth="2" d="M7 2.5h10A4.5 4.5 0 0 1 21.5 7v10a4.5 4.5 0 0 1-4.5 4.5H7A4.5 4.5 0 0 1 2.5 17V7A4.5 4.5 0 0 1 7 2.5Z" /><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" strokeWidth="2" /><circle cx="17.4" cy="6.6" r="1.3" fill="currentColor" /></svg>;
+
+// Registered developers get requests through the site; the built-in portfolio is reached by Telegram or Instagram.
+// The first available action is the filled button, the rest are outlined.
 function Actions({ p }) {
-  const tg = p.contacts?.telegram;
+  const { telegram: tg, instagram: ig } = p.contacts || {};
+  const links = [
+    tg && { href: tgUrl(tg), icon: TG, text: ig ? 'Telegram' : 'Написать в Telegram' },
+    ig && { href: igUrl(ig), icon: IG, text: 'Instagram' },
+  ].filter(Boolean);
   return (
     <div className="pf-cta">
       {p.id && <Link className="pf-btn" href={`/requests/new?to=${p.slug}`}>Отправить запрос <span aria-hidden="true">→</span></Link>}
-      {tg && <a className={'pf-btn' + (p.id ? ' line' : '')} href={`https://t.me/${tg}`} target="_blank" rel="noopener noreferrer">{TG} Написать в Telegram</a>}
+      {links.map((l, i) => (
+        <a key={l.href} className={'pf-btn' + (p.id || i > 0 ? ' line' : '')} href={l.href} target="_blank" rel="noopener noreferrer">{l.icon} {l.text}</a>
+      ))}
     </div>
   );
 }

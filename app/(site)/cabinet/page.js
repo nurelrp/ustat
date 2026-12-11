@@ -133,8 +133,9 @@ async function Dev({ db, me }) {
           </div>
           <div className="row2">
             <label>Telegram<input name="telegram" defaultValue={me.telegram || ''} placeholder="username без @" /></label>
-            <label className="check"><input type="checkbox" name="remote" defaultChecked={me.remote} /> Работаю удалённо</label>
+            <label>Instagram<input name="instagram" defaultValue={me.instagram || ''} placeholder="username без @" /><small>Второй способ связи, необязательно</small></label>
           </div>
+          <label className="check"><input type="checkbox" name="remote" defaultChecked={me.remote} /> Работаю удалённо</label>
           <fieldset>
             <legend>Услуги (до трёх)</legend>
             {[1, 2, 3].map(i => (
@@ -197,7 +198,7 @@ async function Client({ db, me }) {
         <h2 className="sh"><span>02</span>Контакт для связи</h2>
         <Form action={saveContact} submit="Сохранить" className="form card pane">
           <label>Имя<input name="name" defaultValue={me.name} minLength={2} maxLength={80} /></label>
-          <label>Telegram или телефон<input name="contact" defaultValue={contact?.value || ''} required minLength={3} maxLength={120} placeholder="@username или +996 …" /><small>Его увидит только специалист, которого вы выберете</small></label>
+          <label>Как с вами связаться<input name="contact" defaultValue={contact?.value || ''} required minLength={3} maxLength={120} placeholder="Telegram @username, Instagram или +996 …" /><small>Его увидит только специалист, которого вы выберете</small></label>
         </Form>
       </section>
     </>

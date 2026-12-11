@@ -28,7 +28,7 @@ export default async function NewRequest({ searchParams }) {
           <label>Что нужно сделать<input name="title" required minLength={5} maxLength={120} placeholder="Лендинг для кофейни" /></label>
           <label>Подробности<textarea name="description" rows="6" required minLength={20} maxLength={3000} placeholder="Какие страницы, что на них, есть ли пример сайта, который нравится, к какому сроку нужно" /></label>
           <label>Примерный бюджет, сом<input name="budget" inputMode="numeric" placeholder="Например, 5000" /><small>Необязательно. Точную цену обсудите со специалистом в Telegram.</small></label>
-          <label>Telegram или телефон<input name="contact" defaultValue={contact?.value || ''} required minLength={3} maxLength={120} placeholder="@username или +996 …" /><small>Его увидит только выбранный вами специалист</small></label>
+          <label>Как с вами связаться<input name="contact" defaultValue={contact?.value || ''} required minLength={3} maxLength={120} placeholder="Telegram @username, Instagram или +996 …" /><small>Его увидит только выбранный вами специалист</small></label>
         </Form>
       </section>
     </main>
