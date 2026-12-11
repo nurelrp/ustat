@@ -20,14 +20,14 @@ export default async function NewRequest({ searchParams }) {
         <h1>{dev ? `Запрос для ${dev.name}` : 'Опишите задачу'}</h1>
         <p className="muted">
           {dev
-            ? `Запрос увидит только ${dev.name}. Специалист ответит с ценой и сроком.`
-            : 'Заявку увидят все специалисты. Они откликнутся с ценой и сроком, а вы выберете исполнителя.'}
+            ? `Запрос увидит только ${dev.name}. Специалист ответит, а цену вы обсудите в Telegram.`
+            : 'Заявку увидят все специалисты. Они откликнутся, а вы выберете исполнителя и договоритесь о цене в Telegram.'}
         </p>
         <Form action={createRequest} submit="Отправить">
           <input type="hidden" name="to" value={dev ? to : ''} />
           <label>Что нужно сделать<input name="title" required minLength={5} maxLength={120} placeholder="Лендинг для кофейни" /></label>
           <label>Подробности<textarea name="description" rows="6" required minLength={20} maxLength={3000} placeholder="Какие страницы, что на них, есть ли пример сайта, который нравится, к какому сроку нужно" /></label>
-          <label>Бюджет, сом<input name="budget" inputMode="numeric" placeholder="Например, 5000" /><small>Необязательно</small></label>
+          <label>Примерный бюджет, сом<input name="budget" inputMode="numeric" placeholder="Например, 5000" /><small>Необязательно. Точную цену обсудите со специалистом в Telegram.</small></label>
           <label>Telegram или телефон<input name="contact" defaultValue={contact?.value || ''} required minLength={3} maxLength={120} placeholder="@username или +996 …" /><small>Его увидит только выбранный вами специалист</small></label>
         </Form>
       </section>

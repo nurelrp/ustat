@@ -61,7 +61,7 @@ async function Dev({ db, me }) {
             <h3 className="sub-h">Личные запросы вам</h3>
             {direct?.length ? <ul className="reqs">{direct.map(r => <RequestRow r={r} key={r.id} />)}</ul> : <p className="muted">Пока нет. Заказчики пишут вам со страницы портфолио.</p>}
             <h3 className="sub-h">Ваши заказы</h3>
-            {jobs?.length ? <ul className="reqs">{jobs.map(r => <RequestRow r={r} key={r.id} note={r.price != null ? `${r.price} сом` : ''} />)}</ul> : <p className="muted">Когда заказчик выберет ваш отклик, заказ появится здесь.</p>}
+            {jobs?.length ? <ul className="reqs">{jobs.map(r => <RequestRow r={r} key={r.id} note="" />)}</ul> : <p className="muted">Когда заказчик выберет ваш отклик, заказ появится здесь.</p>}
           </div>
           <div>
             <h3 className="sub-h">Ваши отклики</h3>
@@ -156,7 +156,7 @@ async function Client({ db, me }) {
         </div>
         {reqs?.length
           ? <ul className="reqs">{reqs.map(r => <RequestRow r={r} key={r.id} note={r.status === 'open' ? `откликов: ${r.responses?.[0]?.count ?? 0}` : ''} />)}</ul>
-          : <p className="muted">Заявок пока нет. Опишите задачу — специалисты откликнутся с ценой и сроками.</p>}
+          : <p className="muted">Заявок пока нет. Опишите задачу — специалисты откликнутся, а о цене договоритесь в Telegram.</p>}
       </section>
       <section className="block">
         <h2 className="sh"><span>02</span>Контакт для связи</h2>

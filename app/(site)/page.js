@@ -70,8 +70,8 @@ export default async function Home({ searchParams }) {
         <ol className="steps">
           <li className="card"><span className="step-n">1</span><h3>Выберите специалиста</h3><p>Посмотрите работы, отзывы и цены в портфолио.</p></li>
           <li className="card"><span className="step-n">2</span><h3>Отправьте запрос</h3><p>Напишите конкретному разработчику или опубликуйте заявку для всех.</p></li>
-          <li className="card"><span className="step-n">3</span><h3>Обсудите и выберите</h3><p>Переписывайтесь прямо на сайте и выберите лучший отклик.</p></li>
-          <li className="card"><span className="step-n">4</span><h3>Получите сайт</h3><p>Статус и цена видны обеим сторонам, а после — отзыв.</p></li>
+          <li className="card"><span className="step-n">3</span><h3>Выберите исполнителя</h3><p>Задайте вопросы прямо на сайте и выберите лучший отклик.</p></li>
+          <li className="card"><span className="step-n">4</span><h3>Договоритесь в Telegram</h3><p>Цену и оплату обсудите напрямую со специалистом, а после работы оставьте отзыв.</p></li>
         </ol>
       </section>
 

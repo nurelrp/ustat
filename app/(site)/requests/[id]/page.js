@@ -72,12 +72,13 @@ export default async function RequestPage({ params }) {
         <p className="muted">Заказчик: {client?.name || 'без имени'}{r.budget != null && <> · бюджет <b>{fmtMoney(r.budget)} сом</b></>}</p>
         <p className="desc">{r.description}</p>
 
-        {/* the deal: who works on it and for how much, visible to both sides */}
+        {/* the deal: who works on it; price and payment are agreed between them in Telegram */}
         {chosen && (
           <div className="deal">
             <p className="eyebrow">Исполнитель</p>
-            <p><Link href={`/u/${chosen.slug}`}><b>{chosen.name}</b></Link> · {chosen.title}{r.price != null && <> · цена <b>{fmtMoney(r.price)} сом</b></>}</p>
-            {owner && chosen.telegram && <a className="btn ghost" href={`https://t.me/${chosen.telegram}`} target="_blank" rel="noopener noreferrer">Написать исполнителю в Telegram</a>}
+            <p><Link href={`/u/${chosen.slug}`}><b>{chosen.name}</b></Link> · {chosen.title}</p>
+            <p className="muted">Цену и оплату вы обсуждаете напрямую в Telegram — сайт в расчётах не участвует.</p>
+            {owner && chosen.telegram && <a className="btn" href={`https://t.me/${chosen.telegram}`} target="_blank" rel="noopener noreferrer">Написать исполнителю в Telegram</a>}
             {taker && <p>Контакт заказчика: <b>{contact?.value || 'не указан'}</b></p>}
           </div>
         )}
@@ -127,10 +128,13 @@ export default async function RequestPage({ params }) {
                     <div><Link href={`/u/${x.profiles?.slug}`}><b>{x.profiles?.name}</b></Link><small>{x.profiles?.title}</small></div>
                   </div>
                   <p>{x.message}</p>
-                  <p className="muted">{x.price != null && <>Цена: <b>{fmtMoney(x.price)} сом</b> </>}{x.days != null && <>· срок: <b>{x.days} дн.</b></>}</p>
-                  {r.status === 'open' && (
-                    <form action={choose}><input type="hidden" name="request" value={r.id} /><input type="hidden" name="response" value={x.id} /><button className="btn" type="submit">Выбрать исполнителем</button></form>
-                  )}
+                  {x.days != null && <p className="muted">Срок: <b>{x.days} дн.</b></p>}
+                  <div className="cta">
+                    {r.status === 'open' && (
+                      <form action={choose}><input type="hidden" name="request" value={r.id} /><input type="hidden" name="response" value={x.id} /><button className="btn" type="submit">Выбрать исполнителем</button></form>
+                    )}
+                    {x.profiles?.telegram && <a className="btn ghost" href={`https://t.me/${x.profiles.telegram}`} target="_blank" rel="noopener noreferrer">Обсудить цену в Telegram</a>}
+                  </div>
                   {canTalk && <Thread messages={thread(x.dev)} me={user.id} request={r.id} dev={x.dev} names={names} open={thread(x.dev).length > 0} />}
                 </li>
               ))}
@@ -159,10 +163,7 @@ export default async function RequestPage({ params }) {
               <h2>Ваш отклик</h2>
               <input type="hidden" name="request" value={r.id} />
               <label>Сообщение заказчику<textarea name="message" rows="4" required minLength={5} maxLength={1500} placeholder="Как вы сделаете задачу и почему подходите" /></label>
-              <div className="row2">
-                <label>Ваша цена, сом<input name="price" inputMode="numeric" /></label>
-                <label>Срок, дней<input name="days" inputMode="numeric" /></label>
-              </div>
+              <label>Срок, дней<input name="days" inputMode="numeric" /><small>Необязательно. Цену обсудите с заказчиком в Telegram, когда он вас выберет.</small></label>
             </Form>
           )}
         </section>

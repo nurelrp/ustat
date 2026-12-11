@@ -13,7 +13,7 @@ export default async function Board() {
       <section className="land small">
         <p className="eyebrow">Доска заявок</p>
         <h1>Открытые заявки</h1>
-        <p className="lead">Заказчики описывают задачу, специалисты откликаются с ценой и сроком. Заказчик выбирает исполнителя.</p>
+        <p className="lead">Заказчики описывают задачу, специалисты откликаются. Заказчик выбирает исполнителя, а о цене они договариваются в Telegram.</p>
         <div className="cta"><Link className="btn big" href="/requests/new">Опубликовать заявку</Link></div>
       </section>
       {reqs?.length

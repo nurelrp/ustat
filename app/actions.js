@@ -201,25 +201,24 @@ export async function respond(_, fd) {
   if (!isActive(me)) return fail('Откликаться могут специалисты с активной подпиской.');
   const id = Number(fd.get('request'));
   const message = str(fd, 'message', 1500);
-  const price = int(fd, 'price');
   const days = int(fd, 'days');
   if (message.length < 5) return fail('Напишите пару слов заказчику.');
-  if (Number.isNaN(price) || Number.isNaN(days)) return fail('Цена и срок — целые числа.');
+  if (Number.isNaN(days)) return fail('Срок — целое число дней.');
   if (days !== null && (days < 1 || days > 365)) return fail('Срок — от 1 до 365 дней.');
-  const { error } = await db.from('responses').insert({ request: id, dev: user.id, message, price, days });
+  const { error } = await db.from('responses').insert({ request: id, dev: user.id, message, days });
   if (error) return fail(error.code === '23505' ? 'Вы уже откликнулись на этот запрос.' : 'Запрос уже закрыт или недоступен.');
   revalidatePath(`/requests/${id}`);
   return { ok: 'Отклик отправлен. Заказчик увидит его в своём кабинете.' };
 }
 
-// The client picks one of the responses: the request goes to work at the price from that response.
+// The client picks one of the responses and the request goes to work. The price is agreed in Telegram, not on the site.
 export async function choose(fd) {
   const { db, user } = await viewer();
   if (!user) redirect('/login');
   const id = Number(fd.get('request'));
-  const { data: r } = await db.from('responses').select('dev, price, request').eq('id', Number(fd.get('response'))).single();
+  const { data: r } = await db.from('responses').select('dev, request').eq('id', Number(fd.get('response'))).single();
   if (r && r.request === id) {
-    await db.from('requests').update({ status: 'in_work', taken_by: r.dev, price: r.price })
+    await db.from('requests').update({ status: 'in_work', taken_by: r.dev })
       .eq('id', id).eq('client', user.id).eq('status', 'open');
   }
   revalidatePath(`/requests/${id}`);
