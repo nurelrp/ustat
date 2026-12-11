@@ -5,6 +5,7 @@ import { revalidatePath } from 'next/cache';
 import { supabase, viewer } from '@/lib/supabase/server';
 import { admin } from '@/lib/supabase/admin';
 import { RESERVED, isActive } from '@/lib/data';
+import { runTool } from '@/lib/assistant';
 
 const str = (fd, k, max = 3000) => String(fd.get(k) ?? '').trim().slice(0, max);
 const int = (fd, k) => {
@@ -277,4 +278,19 @@ export async function sendMessage(_, fd) {
   if (error) return fail('Не удалось отправить сообщение.');
   revalidatePath(`/requests/${id}`);
   return { ok: 'Отправлено.' };
+}
+
+// ───────── step-by-step portfolio helper (no AI): saves each answer as it is given ─────────
+
+export async function wizardSave(kind, patch) {
+  const { db, user, me } = await viewer();
+  if (!user) return fail('Войдите в аккаунт.');
+  if (me?.role !== 'dev') return fail('Помощник доступен только специалистам.');
+  if (!isActive(me)) return fail('Помощник входит в подписку. Продлите её в кабинете.');
+  if (typeof patch !== 'object' || patch === null) return fail('Неверные данные.');
+  const r = await runTool(db, user.id, kind === 'work' ? 'add_work' : 'update_profile', patch);
+  if (r.isError) return fail(r.content);
+  revalidatePath('/', 'layout');
+  const { data } = await db.from('profiles').select('slug').eq('id', user.id).single();
+  return { ok: true, slug: data?.slug || null };
 }

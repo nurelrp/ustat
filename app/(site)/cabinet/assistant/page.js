@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { viewer } from '@/lib/supabase/server';
 import { isActive } from '@/lib/data';
-import AssistantChat from '@/components/AssistantChat';
+import PortfolioWizard from '@/components/PortfolioWizard';
 
 export const metadata = { title: 'Помощник по портфолио' };
 
@@ -21,9 +21,9 @@ export default async function AssistantPage() {
         <Link className="btn ghost" href="/cabinet">← Кабинет</Link>
       </section>
       {isActive(me)
-        ? <AssistantChat userId={user.id} slug={me.slug} />
+        ? <PortfolioWizard userId={user.id} profile={{ name: me.name, title: me.title, experience: me.experience, skills: me.skills, languages: me.languages, telegram: me.telegram, slug: me.slug, price_from: me.price_from, price_to: me.price_to }} />
         : <div className="card pane"><p>Помощник работает при активной подписке. Продлите её в <Link href="/cabinet">кабинете</Link>.</p></div>}
-      <p className="muted chat-note">Помощник работает на Claude. Он видит только ваш профиль и работы и меняет только их. Фото и скриншоты загружайте в кабинете.</p>
+      <p className="muted chat-note">Каждый ответ сразу сохраняется в ваш профиль. Всё можно поправить потом в кабинете — там же загружаются фото и скриншоты работ.</p>
     </main>
   );
 }
