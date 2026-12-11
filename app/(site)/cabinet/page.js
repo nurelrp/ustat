@@ -54,6 +54,16 @@ async function Dev({ db, me }) {
         <a className="btn" href={`https://t.me/${ADMIN_TG}`} target="_blank" rel="noopener noreferrer">Оплатить через @{ADMIN_TG}</a>
       </section>
 
+      <section className="card ai-card">
+        <span className="ai-badge" aria-hidden="true">✦</span>
+        <div>
+          <p className="eyebrow">Новое · входит в подписку</p>
+          <h2>Соберите портфолио в разговоре</h2>
+          <p className="muted">Помощник задаст вопросы о вас и ваших работах, напишет тексты и сам заполнит профиль на сайте.</p>
+        </div>
+        <Link className="btn dark" href="/cabinet/assistant">Открыть помощника</Link>
+      </section>
+
       <section className="block">
         <h2 className="sh"><span>01</span>Запросы и заказы</h2>
         <div className="cols2">
