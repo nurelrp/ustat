@@ -267,7 +267,7 @@ a{color:inherit}
 
 /* hero */
 .pf-hero{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:60px;align-items:center;padding:40px 0 70px}
-.pf-hero h1{font-size:clamp(60px,10vw,156px);font-weight:900;margin-bottom:28px;overflow-wrap:anywhere;animation:rise .8s both}
+.pf-hero h1{font-size:clamp(52px,9vw,140px);font-weight:900;margin-bottom:28px;overflow-wrap:break-word;animation:rise .8s both}
 .pf-period{color:var(--mag)}
 .pf-lead{font-size:20px;color:#d6d1c6;max-width:54ch;margin:0 0 34px;animation:rise .8s .12s both}
 @keyframes rise{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
@@ -282,7 +282,7 @@ a{color:inherit}
 .pf-photo img,.pf-ph{position:relative;z-index:1;width:100%;aspect-ratio:9/11;object-fit:cover;border-radius:200px 200px 24px 24px}
 .pf-ph{display:grid;place-items:center;background:linear-gradient(160deg,var(--mag),#5b21b6);font:900 140px var(--pd)}
 .pf-seal{position:absolute;z-index:2;left:-48px;bottom:30px;width:132px;height:132px;animation:spin 16s linear infinite}
-.pf-seal text{font:800 10.5px var(--pt);letter-spacing:.12em;fill:var(--ink)}
+.pf-seal text{font:800 9.6px var(--pt);letter-spacing:.12em;fill:var(--ink)}
 .pf-seal circle{fill:var(--mag)}
 @keyframes spin{to{transform:rotate(360deg)}}
 
