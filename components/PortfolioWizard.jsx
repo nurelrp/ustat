@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { wizardSave } from '@/app/actions';
+import { THEMES } from '@/lib/themes';
 
 // A free, scripted portfolio helper: asks one question at a time in a chat and saves every answer at once.
 // The "about me" text is put together from the answers by a template, and the person can edit it.
@@ -64,7 +65,9 @@ const STEPS = {
   telegram: { ask: () => 'Ваш Telegram для связи с заказчиками? Напишите имя пользователя, например nurelveb.', type: 'text', def: p => p.telegram, skip: true,
     save: v => v ? { profile: { telegram: v }, next: 'slug' } : { next: 'slug' } },
   slug: { ask: () => 'Последнее про страницу: её адрес. Латинские буквы, цифры и дефис — например, aibek-dev.', type: 'text', def: (p, d) => p.slug || toSlug(d.name || p.name),
-    save: v => ({ profile: { slug: v.toLowerCase() }, next: 'workAsk' }) },
+    save: v => ({ profile: { slug: v.toLowerCase() }, next: 'theme' }) },
+  theme: { ask: () => 'Выберите дизайн страницы. Картинки всех десяти вариантов есть в кабинете, в разделе «Дизайн портфолио», — там же его можно поменять в любой момент.', type: 'pick', options: THEMES.map(t => t.name), only: true,
+    save: v => { const t = THEMES.find(x => x.name.toLowerCase() === v.toLowerCase()); return t ? { profile: { theme: t.id }, next: 'workAsk' } : { error: 'Выберите один из вариантов кнопкой.' }; } },
   workAsk: { ask: d => d.works ? 'Добавим ещё одну работу?' : 'Страница готова! Добавим работы? Заказчики смотрят их в первую очередь.', type: 'confirm', yes: 'Добавить работу', no: d => d.works ? 'Хватит' : 'Позже',
     save: ok => ({ next: ok ? 'workTitle' : 'done' }) },
   workTitle: { ask: () => 'Как называется проект?', type: 'text',
@@ -170,7 +173,7 @@ export default function PortfolioWizard({ userId, profile }) {
               <button className="btn" type="button" onClick={() => answer(true, step.yes)}>{step.yes}</button>
               <button className="btn ghost" type="button" onClick={() => answer(false, typeof step.no === 'function' ? step.no(state.data) : step.no)}>{typeof step.no === 'function' ? step.no(state.data) : step.no}</button>
             </div>
-          ) : step.type === 'price' ? (
+          ) : step.only ? null : step.type === 'price' ? (
             <form className="chat-form price-form" onSubmit={e => { e.preventDefault(); answer(pair, `${pair[0]} — ${pair[1]} сом`); }}>
               <input inputMode="numeric" placeholder="от, сом" aria-label="Цена от" value={pair[0]} onChange={e => setPair([e.target.value, pair[1]])} />
               <input inputMode="numeric" placeholder="до, сом" aria-label="Цена до" value={pair[1]} onChange={e => setPair([pair[0], e.target.value])} />

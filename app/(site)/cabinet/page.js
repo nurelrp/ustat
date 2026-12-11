@@ -2,7 +2,8 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { viewer } from '@/lib/supabase/server';
 import { isActive, isListed, fmtDate, daysLeft } from '@/lib/data';
-import { saveProfile, addWork, deleteWork, saveContact, signOut } from '@/app/actions';
+import { saveProfile, addWork, deleteWork, saveContact, signOut, setTheme } from '@/app/actions';
+import { THEMES, themeOf } from '@/lib/themes';
 import Form from '@/components/Form';
 import RequestRow from '@/components/RequestRow';
 
@@ -78,6 +79,30 @@ async function Dev({ db, me }) {
             {responded.length ? <ul className="reqs">{responded.map(r => <RequestRow r={r} key={r.id} />)}</ul> : <p className="muted">Откликайтесь на <Link href="/requests">открытые заявки</Link>.</p>}
           </div>
         </div>
+      </section>
+
+      <section className="block" id="design">
+        <h2 className="sh"><span>✦</span>Дизайн портфолио</h2>
+        <p className="muted">Выберите, как будет выглядеть ваша страница. Ссылка «Посмотреть» откроет ваше портфолио в этом дизайне, ничего не сохраняя.</p>
+        <Form action={setTheme} submit="Сохранить дизайн" className="form themes-form">
+          <div className="themes">
+            {THEMES.map(t => (
+              <label className="theme-opt" key={t.id}>
+                <input type="radio" name="theme" value={t.id} defaultChecked={themeOf(me.theme) === t.id} />
+                <div className={`pf pf-mini t-${t.id}`} aria-hidden="true">
+                  <span className="mini-ph" />
+                  <p className="pf-kicker">Портфолио</p>
+                  <b>{(me.name || 'Имя').split(' ')[0]}<em>.</em></b>
+                  <div className="mini-tick">HTML ✦ CSS ✦ React ✦ Next.js</div>
+                  <span className="pf-btn">Написать →</span>
+                </div>
+                <span className="theme-name">{t.name}</span>
+                <small>{t.text}</small>
+                {me.slug && <a href={`/u/${me.slug}?theme=${t.id}`} target="_blank" rel="noopener noreferrer">Посмотреть ↗</a>}
+              </label>
+            ))}
+          </div>
+        </Form>
       </section>
 
       <section className="block" id="profile">

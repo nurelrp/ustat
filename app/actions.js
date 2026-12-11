@@ -6,6 +6,7 @@ import { supabase, viewer } from '@/lib/supabase/server';
 import { admin } from '@/lib/supabase/admin';
 import { RESERVED, isActive } from '@/lib/data';
 import { runTool } from '@/lib/assistant';
+import { THEME_IDS } from '@/lib/themes';
 
 const str = (fd, k, max = 3000) => String(fd.get(k) ?? '').trim().slice(0, max);
 const int = (fd, k) => {
@@ -293,4 +294,16 @@ export async function wizardSave(kind, patch) {
   revalidatePath('/', 'layout');
   const { data } = await db.from('profiles').select('slug').eq('id', user.id).single();
   return { ok: true, slug: data?.slug || null };
+}
+
+export async function setTheme(_, fd) {
+  const { db, user, me } = await viewer();
+  if (!user) redirect('/login');
+  if (me.role !== 'dev') return fail('Дизайн выбирают только специалисты.');
+  const theme = str(fd, 'theme', 20);
+  if (!THEME_IDS.includes(theme)) return fail('Выберите один из дизайнов.');
+  const { error } = await db.from('profiles').update({ theme }).eq('id', user.id);
+  if (error) return fail('Не удалось сохранить дизайн.');
+  revalidatePath('/', 'layout');
+  return { ok: 'Дизайн сохранён. Откройте портфолио, чтобы посмотреть.' };
 }

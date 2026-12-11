@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { supabase } from '@/lib/supabase/server';
 import { portfolio, fmtDate } from '@/lib/data';
 import { fmtMoney } from '@/lib/profiles';
+import { themeOf } from '@/lib/themes';
 
 async function load(params) {
   const { slug } = await params;
@@ -29,14 +30,21 @@ function Actions({ p }) {
 
 const Stars = ({ n }) => <span className="pf-stars" aria-label={`${n} из 5`}>{'★'.repeat(Math.round(n))}<i>{'★'.repeat(5 - Math.round(n))}</i></span>;
 
-export default async function Profile({ params }) {
+// ?theme=<id> previews another design without saving it (used by the design picker in the cabinet)
+export default async function Profile({ params, searchParams }) {
   const p = await load(params);
   if (!p) notFound();
+  const theme = themeOf((await searchParams).theme || p.theme);
   let n = 0;
   const num = () => String(++n).padStart(2, '0');
   const [first, ...rest] = p.name.split(' ');
 
   return (
+    <div className={`pf t-${theme}`}>
+    <div className="pf-glow" aria-hidden="true" />
+    <header className="pf-bar">
+      <Link href="/" className="pf-home">← Ustat</Link>
+    </header>
     <main className="pf-main">
       {/* hero: big editorial name, photo in an offset frame, a spinning "open for work" seal */}
       <section className="pf-hero">
@@ -167,5 +175,7 @@ export default async function Profile({ params }) {
         <Actions p={p} />
       </section>
     </main>
+    <footer className="pf-foot">Портфолио размещено на <Link href="/">Ustat</Link></footer>
+    </div>
   );
 }
