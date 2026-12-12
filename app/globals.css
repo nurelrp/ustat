@@ -284,7 +284,7 @@ a{color:inherit}
 .pf-btn.line{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
 .pf-btn.line:hover{background:var(--ink);color:var(--bg);box-shadow:none}
 .pf-photo{position:relative;justify-self:center;width:min(100%,360px);animation:rise .9s .2s both}
-.pf-photo::before{content:"";position:absolute;inset:0;transform:translate(18px,18px);border-radius:var(--ph-r);border:2px solid var(--a1)}
+.pf-photo::before{content:"";position:absolute;inset:-12px;border-radius:var(--ph-r);border:2px solid var(--a1)}
 .pf-photo img,.pf-ph{position:relative;z-index:1;width:100%;aspect-ratio:var(--ph-ratio);object-fit:cover;border-radius:var(--ph-r)}
 .pf-ph{display:grid;place-items:center;background:linear-gradient(160deg,var(--a2),var(--a3));color:var(--ph-ink);font:900 140px var(--hf)}
 .pf-seal{position:absolute;z-index:2;left:-48px;bottom:30px;width:132px;height:132px;animation:spin 16s linear infinite}
@@ -425,7 +425,7 @@ a{color:inherit}
 .pf.t-candy{--bg:#f7f0ff;--ink:#2d1b4e;--ink2:#4b3570;--mut:#8a7aa8;--a1:#a855f7;--a2:#ec4899;--a3:#f9a8d4;--on:#fff;--line:rgba(45,27,78,.12);--card:#fff;--dim:#e4d6f5;
  --g1:rgba(236,72,153,.22);--g2:rgba(168,85,247,.22);--shadow:0 24px 50px rgba(124,58,237,.18);--price-bg:linear-gradient(135deg,#fff,#fdf2f8);--hover:rgba(168,85,247,.07);--glow:rgba(168,85,247,.4);
  --tick-bg:#ec4899;--tick-ink:#fff;--tick-i:#fde047;--hf:var(--un),sans-serif;--hw:700;--em-s:normal;--em-w:500;--track:-.03em;--h1:clamp(40px,6.6vw,100px);--ph-r:48px;--r:32px;color-scheme:light}
-.pf.t-candy .pf-photo::before{border:none;background:var(--a3);border-radius:var(--ph-r);transform:translate(16px,16px) rotate(6deg)}
+.pf.t-candy .pf-photo::before{inset:0;border:none;background:var(--a3);border-radius:var(--ph-r);transform:translate(16px,16px) rotate(6deg)}
 
 /* Лес: dark green, cream text, gold accents, classic Lora */
 .pf.t-forest{--bg:#0f1f17;--ink:#efe9da;--ink2:#d1cab6;--mut:#93a094;--a1:#d4a84b;--a2:#8fbf6a;--a3:#2f5d3a;--on:#0f1f17;--line:rgba(239,233,218,.14);--card:rgba(255,255,255,.03);--dim:#2d3f33;
