@@ -6,6 +6,10 @@ import { fmtMoney } from '@/lib/profiles';
 import { themeOf } from '@/lib/themes';
 import { tgUrl, igUrl } from '@/lib/contacts';
 
+// Full address of the platform: on nurelveb.vercel.app "/" redirects back to this portfolio (next.config.mjs),
+// so links home must name the platform's own address.
+const PLATFORM_URL = 'https://ustat-eight.vercel.app/';
+
 async function load(params) {
   const { slug } = await params;
   return portfolio(await supabase(), slug);
@@ -53,7 +57,7 @@ export default async function Profile({ params, searchParams }) {
     <div className={`pf t-${theme}`}>
     <div className="pf-glow" aria-hidden="true" />
     <header className="pf-bar">
-      <Link href="/" className="pf-home">← Ustat</Link>
+      <a href={PLATFORM_URL} className="pf-home">← Ustat</a>
     </header>
     <main className="pf-main">
       {/* hero: big editorial name, photo in an offset frame, a spinning "open for work" seal */}
@@ -185,7 +189,7 @@ export default async function Profile({ params, searchParams }) {
         <Actions p={p} />
       </section>
     </main>
-    <footer className="pf-foot">Портфолио размещено на <Link href="/">Ustat</Link></footer>
+    <footer className="pf-foot">Портфолио размещено на <a href={PLATFORM_URL}>Ustat</a></footer>
     </div>
   );
 }
